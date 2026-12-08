@@ -1,0 +1,570 @@
+// AESG Digital Delivery Clinic - Database Schema
+// use prisma-8
+
+// ═══════════════════════════════════════════════════════════════════
+// ENUMS
+// ═══════════════════════════════════════════════════════════════════
+
+enum UserRole {
+  ENGINEER
+  DD_ENGINEER
+  SUPER_ADMIN
+}
+
+enum TicketStatus {
+  SUBMITTED
+  ASSIGNED
+  IN_PROGRESS
+  WAITING_FOR_ENGINEER
+  WAITING_FOR_EXTERNAL
+  ESCALATED
+  RESOLVED
+  CLOSED
+}
+
+enum TicketPriority {
+  CRITICAL
+  HIGH
+  MEDIUM
+  LOW
+}
+
+enum AccessRequestStatus {
+  PENDING
+  APPROVED
+  REJECTED
+}
+
+enum AutomationRequestStatus {
+  SUBMITTED
+  UNDER_REVIEW
+  APPROVED_FOR_DEVELOPMENT
+  IN_DEVELOPMENT
+  TESTING
+  RELEASED
+  REJECTED
+  ON_HOLD
+}
+
+enum ConsultationStatus {
+  SCHEDULED
+  CONFIRMED
+  COMPLETED
+  CANCELLED
+  RESCHEDULED
+  NO_SHOW
+}
+
+enum MeetingType {
+  TEAMS
+  IN_PERSON
+}
+
+enum ContentType {
+  VIDEO
+  ARTICLE
+  PDF
+  PRESENTATION
+  GUIDE
+  WORKSHOP
+  DOCUMENTATION
+}
+
+// ═══════════════════════════════════════════════════════════════════
+// USERS & AUTHENTICATION
+// ═══════════════════════════════════════════════════════════════════
+
+model User {
+  id              String    @id @default(cuid())
+  email           String    @unique
+  name            String
+  role            UserRole  @default(ENGINEER)
+  department      String?
+  jobTitle        String?
+  avatarUrl       String?
+  isActive        Boolean   @default(true)
+  createdAt       DateTime  @default(now()) @onCreate(now())
+  updatedAt       temporal.UpdatedAt
+
+  // DD Engineer specific - capacity settings
+  maxCriticalTickets Int?   @default(3)
+  maxTotalTickets    Int?   @default(10)
+
+  // Relations
+  expertiseTags         UserExpertiseTag[]
+  createdTickets        Ticket[]              @relation("TicketCreator")
+  assignedTickets       Ticket[]              @relation("TicketAssignee")
+  ticketMessages        TicketMessage[]
+  ticketAssignmentLogs  TicketAssignmentLog[] @relation("AssignedTo")
+  assignmentsMade       TicketAssignmentLog[] @relation("AssignedBy")
+  priorityOverrides     Ticket[]              @relation("PriorityOverrideBy")
+  accessRequests        AccessRequest[]       @relation("Requester")
+  accessDecisions       AccessRequest[]       @relation("Decider")
+  automationRequests    AutomationRequest[]
+  trainingRequests      TrainingRequest[]
+  contentProgress       ContentProgress[]
+  bookmarks             Bookmark[]
+  consultationsAsEngineer    Consultation[]   @relation("ConsultationEngineer")
+  consultationsAsSpecialist  Consultation[]   @relation("ConsultationSpecialist")
+  availabilitySlots     AvailabilitySlot[]
+  notifications         Notification[]
+  auditLogs             AuditLog[]
+  statusChanges         TicketStatusLog[]
+}
+
+model ExpertiseTag {
+  id          String              @id @default(cuid())
+  name        String              @unique
+  description String?
+  users       UserExpertiseTag[]
+  categories  CategoryExpertiseTag[]
+}
+
+model UserExpertiseTag {
+  userId        String
+  expertiseTagId String
+  user          User        @relation(fields: [userId], references: [id], onDelete: Cascade)
+  expertiseTag  ExpertiseTag @relation(fields: [expertiseTagId], references: [id], onDelete: Cascade)
+
+  @@id([userId, expertiseTagId])
+}
+
+// ═══════════════════════════════════════════════════════════════════
+// CONFIGURATION (Admin-managed)
+// ═══════════════════════════════════════════════════════════════════
+
+model TechnicalCategory {
+  id              String                  @id @default(cuid())
+  name            String                  @unique
+  description     String?
+  icon            String?
+  isActive        Boolean                 @default(true)
+  sortOrder       Int                     @default(0)
+  expertiseTags   CategoryExpertiseTag[]
+  tickets         Ticket[]
+  addIns          AddIn[]
+  trainingContent TrainingContent[]
+  createdAt       DateTime                @default(now()) @onCreate(now())
+}
+
+model CategoryExpertiseTag {
+  categoryId      String
+  expertiseTagId  String
+  category        TechnicalCategory @relation(fields: [categoryId], references: [id], onDelete: Cascade)
+  expertiseTag    ExpertiseTag      @relation(fields: [expertiseTagId], references: [id], onDelete: Cascade)
+
+  @@id([categoryId, expertiseTagId])
+}
+
+model Project {
+  id          String               @id @default(cuid())
+  name        String
+  code        String?              @unique
+  client      String?
+  department  String?
+  isActive    Boolean              @default(true)
+  tickets     Ticket[]
+  automationRequests AutomationRequest[]
+  trainingRequests   TrainingRequest[]
+  createdAt   DateTime             @default(now()) @onCreate(now())
+}
+
+model PriorityRule {
+  id              String   @id @default(cuid())
+  name            String
+  description     String?
+  questionKey     String   @unique // e.g., "blocking_work", "team_impact"
+  questionText    String
+  weight          Int      @default(1) // 1-10, used for scoring
+  options         String   // JSON string: [{ value: number, label: string }]
+  isActive        Boolean  @default(true)
+  sortOrder       Int      @default(0)
+}
+
+model CapacityRule {
+  id              String         @id @default(cuid())
+  name            String
+  description     String?
+  priority        TicketPriority
+  maxPerEngineer  Int
+  isActive        Boolean        @default(true)
+}
+
+// ═══════════════════════════════════════════════════════════════════
+// TICKETING MODULE
+// ═══════════════════════════════════════════════════════════════════
+
+model Ticket {
+  id              String         @id @default(cuid())
+  ticketNumber    String         @unique // TKT-0001 format
+  title           String
+  description     String
+
+  // Classification
+  categoryId      String
+  category        TechnicalCategory @relation(fields: [categoryId], references: [id])
+  priority        TicketPriority
+  status          TicketStatus   @default(SUBMITTED)
+
+  // Impact assessment (stored for audit)
+  impactResponses String?        // JSON: { questionKey: selectedValue }
+  impactScore     Int?
+  priorityExplanation String?
+  priorityOverridden  Boolean    @default(false)
+  priorityOverrideReason String?
+  priorityOverrideById  String?
+  priorityOverrideBy    User?    @relation("PriorityOverrideBy", fields: [priorityOverrideById], references: [id])
+
+  // Assignment
+  createdById     String
+  createdBy       User           @relation("TicketCreator", fields: [createdById], references: [id])
+  assignedToId    String?
+  assignedTo      User?          @relation("TicketAssignee", fields: [assignedToId], references: [id])
+
+  // Context
+  projectId       String?
+  project         Project?       @relation(fields: [projectId], references: [id])
+  additionalInfo  String?
+
+  // Resolution
+  resolutionSummary String?
+  remoteAssistanceUsed Boolean   @default(false)
+
+  // Timestamps
+  createdAt       DateTime       @default(now()) @onCreate(now())
+  updatedAt       temporal.UpdatedAt
+  firstResponseAt DateTime?
+  resolvedAt      DateTime?
+  closedAt        DateTime?
+
+  // Relations
+  messages        TicketMessage[]
+  attachments     Attachment[]   @relation("TicketAttachments")
+  assignmentLogs  TicketAssignmentLog[]
+  statusLogs      TicketStatusLog[]
+}
+
+model TicketMessage {
+  id          String       @id @default(cuid())
+  ticketId    String
+  ticket      Ticket       @relation(fields: [ticketId], references: [id], onDelete: Cascade)
+  authorId    String
+  author      User         @relation(fields: [authorId], references: [id])
+  content     String
+  isInternal  Boolean      @default(false) // Only visible to DD team
+  createdAt   DateTime     @default(now()) @onCreate(now())
+  attachments Attachment[] @relation("MessageAttachments")
+}
+
+model Attachment {
+  id            String          @id @default(cuid())
+  filename      String
+  originalName  String
+  mimeType      String
+  size          Int
+  storagePath   String
+  ticketId      String?
+  ticket        Ticket?         @relation("TicketAttachments", fields: [ticketId], references: [id], onDelete: Cascade)
+  messageId     String?
+  message       TicketMessage?  @relation("MessageAttachments", fields: [messageId], references: [id], onDelete: Cascade)
+  automationRequestId String?
+  automationRequest   AutomationRequest? @relation(fields: [automationRequestId], references: [id])
+  createdAt     DateTime        @default(now()) @onCreate(now())
+}
+
+model TicketAssignmentLog {
+  id              String   @id @default(cuid())
+  ticketId        String
+  ticket          Ticket   @relation(fields: [ticketId], references: [id], onDelete: Cascade)
+  assignedToId    String?
+  assignedTo      User?    @relation("AssignedTo", fields: [assignedToId], references: [id])
+  assignedById    String?  // null = system auto-assignment
+  assignedBy      User?    @relation("AssignedBy", fields: [assignedById], references: [id])
+  reason          String?
+  isAutomatic     Boolean  @default(false)
+  workloadAtTime  Int?     // Snapshot of assignee's workload
+  createdAt       DateTime @default(now()) @onCreate(now())
+}
+
+model TicketStatusLog {
+  id          String       @id @default(cuid())
+  ticketId    String
+  ticket      Ticket       @relation(fields: [ticketId], references: [id], onDelete: Cascade)
+  fromStatus  TicketStatus?
+  toStatus    TicketStatus
+  changedById String?
+  changedBy   User?        @relation(fields: [changedById], references: [id])
+  reason      String?
+  createdAt   DateTime     @default(now()) @onCreate(now())
+}
+
+// ═══════════════════════════════════════════════════════════════════
+// ADD-IN STUDIO MODULE
+// ═══════════════════════════════════════════════════════════════════
+
+model AddIn {
+  id              String            @id @default(cuid())
+  name            String
+  slug            String            @unique
+  shortDescription String
+  fullDescription String
+  categoryId      String
+  category        TechnicalCategory @relation(fields: [categoryId], references: [id])
+
+  // Versioning
+  currentVersion  String
+  versionHistory  String?           // JSON: [{ version, releaseDate, notes }]
+
+  // Compatibility
+  supportedSoftware   String        // JSON array: ["Revit 2023", "Revit 2024"]
+  compatibilityNotes  String?
+
+  // Media
+  iconUrl         String?
+  screenshots     String?           // JSON array of URLs
+
+  // Documentation
+  features        String?           // JSON array of feature strings
+  installationGuide String?
+  userDocumentation String?
+
+  // Status
+  isPublished     Boolean           @default(false)
+  isAccessRestricted Boolean        @default(true)
+
+  // Relations
+  accessRequests  AccessRequest[]
+
+  createdAt       DateTime          @default(now()) @onCreate(now())
+  updatedAt       temporal.UpdatedAt
+}
+
+model AccessRequest {
+  id          String              @id @default(cuid())
+  userId      String
+  user        User                @relation("Requester", fields: [userId], references: [id])
+  addInId     String
+  addIn       AddIn               @relation(fields: [addInId], references: [id])
+  status      AccessRequestStatus @default(PENDING)
+  reason      String?             // Why they need access
+
+  // Decision
+  decidedAt   DateTime?
+  decidedById String?
+  decidedBy   User?               @relation("Decider", fields: [decidedById], references: [id])
+  decisionReason String?
+
+  createdAt   DateTime            @default(now()) @onCreate(now())
+
+  @@unique([userId, addInId])
+}
+
+model AutomationRequest {
+  id              String                   @id @default(cuid())
+  requestNumber   String                   @unique // AUT-0001 format
+  userId          String
+  user            User                     @relation(fields: [userId], references: [id])
+
+  // Request details
+  title           String
+  taskDescription String    // What repetitive task they perform
+  currentProcess  String    // How they currently solve it
+  expectedOutcome String    // What they expect automation to achieve
+  expectedBenefit String?   // Why this would help
+
+  // Context
+  relatedSoftware String    // JSON array
+  projectId       String?
+  project         Project?                 @relation(fields: [projectId], references: [id])
+
+  // Status
+  status          AutomationRequestStatus  @default(SUBMITTED)
+
+  // Admin notes
+  adminNotes      String?
+  estimatedEffort String?   // e.g., "2 weeks", "1 sprint"
+
+  // Relations
+  attachments     Attachment[]
+
+  createdAt       DateTime                 @default(now()) @onCreate(now())
+  updatedAt       temporal.UpdatedAt
+}
+
+// ═══════════════════════════════════════════════════════════════════
+// TRAINING MODULE
+// ═══════════════════════════════════════════════════════════════════
+
+model TrainingRequest {
+  id              String   @id @default(cuid())
+  userId          String
+  user            User     @relation(fields: [userId], references: [id])
+
+  topic           String
+  relatedSoftware String   // JSON array
+  description     String
+  projectContext  String?
+  comments        String?
+
+  // Admin tracking
+  isReviewed      Boolean  @default(false)
+  adminNotes      String?
+
+  // Relations
+  projectId       String?
+  project         Project? @relation(fields: [projectId], references: [id])
+
+  createdAt       DateTime @default(now()) @onCreate(now())
+}
+
+model TrainingContent {
+  id              String            @id @default(cuid())
+  title           String
+  slug            String            @unique
+  description     String
+  contentType     ContentType
+
+  // Content
+  contentUrl      String?           // Video URL, document path, etc.
+  thumbnailUrl    String?
+  duration        Int?              // In minutes
+
+  // Classification
+  categoryId      String
+  category        TechnicalCategory @relation(fields: [categoryId], references: [id])
+  tags            String?           // JSON array
+
+  // Status
+  isPublished     Boolean           @default(false)
+
+  // Relations
+  progress        ContentProgress[]
+  bookmarks       Bookmark[]
+
+  createdAt       DateTime          @default(now()) @onCreate(now())
+  updatedAt       temporal.UpdatedAt
+}
+
+model ContentProgress {
+  id          String          @id @default(cuid())
+  userId      String
+  user        User            @relation(fields: [userId], references: [id])
+  contentId   String
+  content     TrainingContent @relation(fields: [contentId], references: [id])
+
+  isCompleted Boolean         @default(false)
+  progressPct Int             @default(0) // 0-100
+  lastAccessedAt DateTime     @default(now())
+  completedAt    DateTime?
+
+  @@unique([userId, contentId])
+}
+
+model Bookmark {
+  id          String          @id @default(cuid())
+  userId      String
+  user        User            @relation(fields: [userId], references: [id])
+  contentId   String
+  content     TrainingContent @relation(fields: [contentId], references: [id])
+  createdAt   DateTime        @default(now()) @onCreate(now())
+
+  @@unique([userId, contentId])
+}
+
+// ═══════════════════════════════════════════════════════════════════
+// CONSULTATION MODULE
+// ═══════════════════════════════════════════════════════════════════
+
+model AvailabilitySlot {
+  id            String   @id @default(cuid())
+  specialistId  String
+  specialist    User     @relation(fields: [specialistId], references: [id])
+
+  dayOfWeek     Int      // 0-6 (Sunday-Saturday)
+  startTime     String   // "09:00" format
+  endTime       String   // "17:00" format
+
+  isActive      Boolean  @default(true)
+}
+
+model Consultation {
+  id              String             @id @default(cuid())
+  consultationNumber String          @unique // CON-0001 format
+
+  engineerId      String
+  engineer        User               @relation("ConsultationEngineer", fields: [engineerId], references: [id])
+  specialistId    String
+  specialist      User               @relation("ConsultationSpecialist", fields: [specialistId], references: [id])
+
+  scheduledAt     DateTime
+  duration        Int                @default(30) // minutes
+  status          ConsultationStatus @default(SCHEDULED)
+  meetingType     MeetingType        @default(TEAMS)
+
+  topic           String
+  description     String?
+  meetingLink     String?            // Teams link
+  location        String?            // For in-person
+
+  // Post-consultation
+  notes           String?
+
+  createdAt       DateTime           @default(now()) @onCreate(now())
+  updatedAt       temporal.UpdatedAt
+}
+
+// ═══════════════════════════════════════════════════════════════════
+// NOTIFICATIONS
+// ═══════════════════════════════════════════════════════════════════
+
+model Notification {
+  id          String   @id @default(cuid())
+  userId      String
+  user        User     @relation(fields: [userId], references: [id])
+
+  type        String   // e.g., "ticket_assigned", "access_approved"
+  title       String
+  message     String
+  linkUrl     String?
+
+  isRead      Boolean  @default(false)
+  readAt      DateTime?
+
+  createdAt   DateTime @default(now()) @onCreate(now())
+}
+
+// ═══════════════════════════════════════════════════════════════════
+// AUDIT & LOGGING
+// ═══════════════════════════════════════════════════════════════════
+
+model AuditLog {
+  id          String   @id @default(cuid())
+  userId      String?
+  user        User?    @relation(fields: [userId], references: [id])
+
+  action      String   // e.g., "ticket.create", "priority.override"
+  entityType  String   // e.g., "Ticket", "AccessRequest"
+  entityId    String
+  details     String?  // JSON: Before/after values
+  ipAddress   String?
+
+  createdAt   DateTime @default(now()) @onCreate(now())
+}
+
+model SystemSetting {
+  id          String           @id @default(cuid())
+  key         String           @unique
+  value       String           // JSON value
+  description String?
+  updatedAt   temporal.UpdatedAt
+}
+
+// ═══════════════════════════════════════════════════════════════════
+// SEQUENCE COUNTERS (for ticket numbers)
+// ═══════════════════════════════════════════════════════════════════
+
+model SequenceCounter {
+  id          String   @id @default(cuid())
+  name        String   @unique // e.g., "ticket", "automation", "consultation"
+  currentValue Int     @default(0)
+}

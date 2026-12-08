@@ -1,0 +1,31 @@
+# AESG Digital Delivery Clinic - Docker Compose Configuration
+# ══════════════════════════════════════════════════════════════
+# Run with: docker-compose up -d
+# Stop with: docker-compose down
+# Reset database: docker-compose down -v && docker-compose up -d
+
+version: '3.8'
+
+services:
+  # PostgreSQL Database
+  postgres:
+    image: postgres:16-alpine
+    container_name: aesg_clinic_db
+    restart: unless-stopped
+    ports:
+      - "5432:5432"
+    environment:
+      POSTGRES_USER: aesg_clinic
+      POSTGRES_PASSWORD: clinic_dev_password
+      POSTGRES_DB: digital_delivery_clinic
+    volumes:
+      - postgres_data:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U aesg_clinic -d digital_delivery_clinic"]
+      interval: 10s
+      timeout: 5s
+      retries: 5
+
+volumes:
+  postgres_data:
+    name: aesg_clinic_postgres_data
