@@ -1,7 +1,7 @@
 'use client';
 
 // AESG Digital Delivery Clinic - Header Component
-// ═══════════════════════════════════════════════════════════════════
+// Official AESG Branding: Green #008C95, Gray #343741
 
 import { Bell, Search, Plus } from 'lucide-react';
 import { Input } from '@/components/ui/input';
@@ -44,7 +44,7 @@ export function Header({ user, notificationCount = 0 }: HeaderProps) {
       {/* Quick Actions */}
       <div className="flex items-center gap-2">
         <DropdownMenu>
-          <DropdownMenuTrigger className="inline-flex items-center justify-center gap-2 whitespace-nowrap rounded-md text-sm font-medium transition-colors bg-primary text-primary-foreground shadow hover:bg-primary/90 h-8 px-3">
+          <DropdownMenuTrigger className="inline-flex items-center justify-center gap-2 whitespace-nowrap rounded-md text-sm font-medium transition-colors bg-[#008C95] text-white shadow hover:bg-[#006b72] h-9 px-4">
             <Plus className="h-4 w-4" />
             <span className="hidden sm:inline">New</span>
           </DropdownMenuTrigger>
@@ -110,7 +110,7 @@ export function Header({ user, notificationCount = 0 }: HeaderProps) {
                   </DropdownMenuItem>
                 </div>
                 <DropdownMenuSeparator />
-                <DropdownMenuItem className="justify-center text-primary">
+                <DropdownMenuItem className="justify-center text-[#008C95]">
                   <Link href="/notifications" className="w-full text-center">View all notifications</Link>
                 </DropdownMenuItem>
               </>

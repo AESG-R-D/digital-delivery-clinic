@@ -1,7 +1,7 @@
 'use client';
 
 // AESG Digital Delivery Clinic - Sidebar Navigation
-// ═══════════════════════════════════════════════════════════════════
+// Official AESG Branding: Green #008C95, Gray #343741
 
 import Link from 'next/link';
 import { usePathname } from 'next/navigation';
@@ -20,6 +20,7 @@ import {
 } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 import { Tooltip, TooltipContent, TooltipTrigger } from '@/components/ui/tooltip';
+import { AESGLogo, AESGIcon } from '@/components/ui/aesg-logo';
 import { useState } from 'react';
 
 interface SidebarProps {
@@ -84,23 +85,17 @@ export function Sidebar({ userRole }: SidebarProps) {
   return (
     <aside
       className={cn(
-        'flex flex-col h-screen bg-sidebar border-r border-sidebar-border transition-all duration-300',
+        'flex flex-col h-screen bg-[#343741] transition-all duration-300',
         isCollapsed ? 'w-16' : 'w-64'
       )}
     >
       {/* Logo */}
-      <div className="flex items-center h-16 px-4 border-b border-sidebar-border">
-        <Link href="/" className="flex items-center gap-3">
-          <div className="flex items-center justify-center w-8 h-8 rounded-lg bg-primary text-primary-foreground font-bold text-sm">
-            DD
-          </div>
-          {!isCollapsed && (
-            <div className="flex flex-col">
-              <span className="font-semibold text-sm text-sidebar-foreground">
-                Digital Delivery
-              </span>
-              <span className="text-xs text-muted-foreground">Clinic</span>
-            </div>
+      <div className="flex items-center h-16 px-4 border-b border-white/10">
+        <Link href="/support" className="flex items-center gap-3">
+          {isCollapsed ? (
+            <AESGIcon color="white" size="md" />
+          ) : (
+            <AESGLogo color="white" size="md" />
           )}
         </Link>
       </div>
@@ -120,11 +115,11 @@ export function Sidebar({ userRole }: SidebarProps) {
                     className={cn(
                       'flex items-center justify-center p-2.5 rounded-lg text-sm font-medium transition-all',
                       isActive
-                        ? 'bg-sidebar-accent text-sidebar-accent-foreground border-l-2 border-sidebar-primary'
-                        : 'text-sidebar-foreground hover:bg-sidebar-accent/50'
+                        ? 'bg-[#008C95] text-white'
+                        : 'text-white/80 hover:bg-white/10 hover:text-white'
                     )}
                   >
-                    <Icon className={cn('h-5 w-5 shrink-0', isActive && 'text-sidebar-primary')} />
+                    <Icon className="h-5 w-5 shrink-0" />
                   </Link>
                 </TooltipTrigger>
                 <TooltipContent side="right" className="font-medium">
@@ -141,14 +136,14 @@ export function Sidebar({ userRole }: SidebarProps) {
               className={cn(
                 'flex items-center gap-3 px-3 py-2.5 rounded-lg text-sm font-medium transition-all',
                 isActive
-                  ? 'bg-sidebar-accent text-sidebar-accent-foreground border-l-2 border-sidebar-primary'
-                  : 'text-sidebar-foreground hover:bg-sidebar-accent/50'
+                  ? 'bg-[#008C95] text-white'
+                  : 'text-white/80 hover:bg-white/10 hover:text-white'
               )}
             >
-              <Icon className={cn('h-5 w-5 shrink-0', isActive && 'text-sidebar-primary')} />
+              <Icon className="h-5 w-5 shrink-0" />
               <span className="truncate">{item.label}</span>
               {item.badge && item.badge > 0 && (
-                <span className="ml-auto bg-primary text-primary-foreground text-xs px-2 py-0.5 rounded-full">
+                <span className="ml-auto bg-white text-[#343741] text-xs px-2 py-0.5 rounded-full font-semibold">
                   {item.badge}
                 </span>
               )}
@@ -158,13 +153,13 @@ export function Sidebar({ userRole }: SidebarProps) {
       </nav>
 
       {/* Help & Collapse */}
-      <div className="p-2 border-t border-sidebar-border space-y-1">
+      <div className="p-2 border-t border-white/10 space-y-1">
         {isCollapsed ? (
           <Tooltip>
             <TooltipTrigger className="w-full">
               <Link
                 href="/help"
-                className="flex items-center justify-center p-2.5 rounded-lg text-muted-foreground hover:bg-sidebar-accent/50 transition-colors"
+                className="flex items-center justify-center p-2.5 rounded-lg text-white/60 hover:bg-white/10 hover:text-white transition-colors"
               >
                 <HelpCircle className="h-5 w-5" />
               </Link>
@@ -174,7 +169,7 @@ export function Sidebar({ userRole }: SidebarProps) {
         ) : (
           <Link
             href="/help"
-            className="flex items-center gap-3 px-3 py-2.5 rounded-lg text-sm font-medium text-muted-foreground hover:bg-sidebar-accent/50 transition-colors"
+            className="flex items-center gap-3 px-3 py-2.5 rounded-lg text-sm font-medium text-white/60 hover:bg-white/10 hover:text-white transition-colors"
           >
             <HelpCircle className="h-5 w-5" />
             <span>Help & Resources</span>
@@ -185,7 +180,7 @@ export function Sidebar({ userRole }: SidebarProps) {
           variant="ghost"
           size="sm"
           className={cn(
-            'w-full justify-center text-muted-foreground',
+            'w-full justify-center text-white/60 hover:text-white hover:bg-white/10',
             !isCollapsed && 'justify-end'
           )}
           onClick={() => setIsCollapsed(!isCollapsed)}

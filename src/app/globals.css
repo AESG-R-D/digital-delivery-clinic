@@ -5,6 +5,7 @@
 @tailwind utilities;
 
 /* AESG Digital Delivery Clinic - Design System */
+/* Official AESG Brand Colors: Green #008C95, Gray #343741, White #FFFFFF */
 
 @layer utilities {
   .text-balance {
@@ -14,48 +15,48 @@
 
 @layer base {
   .theme {
-    --font-heading: var(--font-sans);
-    --font-sans: var(--font-sans);
+    --font-heading: 'Verdana', 'Ubuntu', sans-serif;
+    --font-sans: 'Verdana', 'Ubuntu', sans-serif;
   }
 
   :root {
-    /* AESG Brand Primary - Teal */
-    --aesg-primary: 180 100% 33%;
-    --aesg-primary-light: 180 60% 95%;
-    --aesg-primary-dark: 180 100% 20%;
+    /* AESG Official Brand Colors */
+    --aesg-green: 184 100% 29%; /* #008C95 */
+    --aesg-gray: 223 11% 24%; /* #343741 */
+    --aesg-white: 0 0% 100%; /* #FFFFFF */
 
     /* Light Theme */
     --background: 0 0% 100%;
-    --foreground: 220 14% 10%;
+    --foreground: 223 11% 24%;
 
     --card: 0 0% 100%;
-    --card-foreground: 220 14% 10%;
+    --card-foreground: 223 11% 24%;
 
     --popover: 0 0% 100%;
-    --popover-foreground: 220 14% 10%;
+    --popover-foreground: 223 11% 24%;
 
-    /* Primary uses AESG Teal */
-    --primary: 180 100% 33%;
+    /* Primary uses AESG Green #008C95 */
+    --primary: 184 100% 29%;
     --primary-foreground: 0 0% 100%;
 
     --secondary: 220 14% 96%;
-    --secondary-foreground: 220 14% 20%;
+    --secondary-foreground: 223 11% 24%;
 
     --muted: 220 14% 96%;
-    --muted-foreground: 220 10% 46%;
+    --muted-foreground: 223 10% 46%;
 
-    --accent: 180 60% 95%;
-    --accent-foreground: 180 100% 25%;
+    --accent: 184 60% 95%;
+    --accent-foreground: 184 100% 25%;
 
     --destructive: 0 84% 60%;
     --destructive-foreground: 0 0% 100%;
 
     --border: 220 13% 91%;
     --input: 220 13% 91%;
-    --ring: 180 100% 33%;
+    --ring: 184 100% 29%;
 
-    /* Chart Colors - Harmonious palette */
-    --chart-1: 180 70% 45%;
+    /* Chart Colors - AESG harmonious palette */
+    --chart-1: 184 100% 29%;
     --chart-2: 200 85% 50%;
     --chart-3: 160 70% 40%;
     --chart-4: 220 70% 55%;
@@ -64,28 +65,28 @@
     --radius: 0.5rem;
 
     /* Sidebar */
-    --sidebar-background: 220 14% 98%;
-    --sidebar-foreground: 220 14% 20%;
-    --sidebar-primary: 180 100% 33%;
+    --sidebar-background: 223 11% 24%;
+    --sidebar-foreground: 0 0% 100%;
+    --sidebar-primary: 184 100% 40%;
     --sidebar-primary-foreground: 0 0% 100%;
-    --sidebar-accent: 180 60% 95%;
-    --sidebar-accent-foreground: 180 100% 25%;
-    --sidebar-border: 220 13% 91%;
-    --sidebar-ring: 180 100% 33%;
+    --sidebar-accent: 184 50% 20%;
+    --sidebar-accent-foreground: 0 0% 100%;
+    --sidebar-border: 223 11% 30%;
+    --sidebar-ring: 184 100% 40%;
   }
 
   .dark {
-    --background: 220 20% 10%;
+    --background: 223 20% 10%;
     --foreground: 220 10% 98%;
 
-    --card: 220 20% 13%;
+    --card: 223 20% 13%;
     --card-foreground: 220 10% 98%;
 
-    --popover: 220 20% 13%;
+    --popover: 223 20% 13%;
     --popover-foreground: 220 10% 98%;
 
-    --primary: 180 70% 50%;
-    --primary-foreground: 220 20% 10%;
+    --primary: 184 80% 45%;
+    --primary-foreground: 223 20% 10%;
 
     --secondary: 220 15% 20%;
     --secondary-foreground: 220 10% 98%;
@@ -93,30 +94,30 @@
     --muted: 220 15% 20%;
     --muted-foreground: 220 10% 60%;
 
-    --accent: 180 50% 20%;
-    --accent-foreground: 180 70% 70%;
+    --accent: 184 50% 20%;
+    --accent-foreground: 184 70% 70%;
 
     --destructive: 0 70% 50%;
     --destructive-foreground: 0 0% 100%;
 
     --border: 220 15% 20%;
     --input: 220 15% 25%;
-    --ring: 180 70% 50%;
+    --ring: 184 80% 45%;
 
-    --chart-1: 180 65% 55%;
+    --chart-1: 184 65% 55%;
     --chart-2: 200 75% 55%;
     --chart-3: 160 60% 50%;
     --chart-4: 220 60% 60%;
     --chart-5: 280 55% 60%;
 
-    --sidebar-background: 220 20% 12%;
+    --sidebar-background: 223 20% 8%;
     --sidebar-foreground: 220 10% 98%;
-    --sidebar-primary: 180 70% 50%;
-    --sidebar-primary-foreground: 220 20% 10%;
-    --sidebar-accent: 180 50% 20%;
-    --sidebar-accent-foreground: 180 70% 70%;
+    --sidebar-primary: 184 70% 50%;
+    --sidebar-primary-foreground: 223 20% 10%;
+    --sidebar-accent: 184 50% 15%;
+    --sidebar-accent-foreground: 184 70% 70%;
     --sidebar-border: 220 15% 20%;
-    --sidebar-ring: 180 70% 50%;
+    --sidebar-ring: 184 70% 50%;
   }
 
   * {
@@ -129,7 +130,8 @@
   }
 
   html {
-    @apply font-sans scroll-smooth;
+    @apply scroll-smooth;
+    font-family: 'Verdana', 'Ubuntu', system-ui, sans-serif;
   }
 }
 
@@ -211,6 +213,16 @@
   /* Form Field Focus */
   .form-field-focus {
     @apply focus-within:ring-2 focus-within:ring-primary/20 focus-within:border-primary;
+  }
+
+  /* AESG Gradient Background */
+  .aesg-gradient {
+    background: linear-gradient(135deg, #008C95 0%, #006b72 100%);
+  }
+
+  /* AESG Header Bar */
+  .aesg-header {
+    background-color: #008C95;
   }
 }
 

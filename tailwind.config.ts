@@ -10,32 +10,16 @@ const config: Config = {
   theme: {
     extend: {
       colors: {
-        // AESG Brand Colors (approximated from website)
+        // AESG Official Brand Colors
         aesg: {
-          teal: {
-            50: '#e6f7f7',
-            100: '#ccefef',
-            200: '#99dfdf',
-            300: '#66cfcf',
-            400: '#33bfbf',
-            500: '#00a8a8', // Primary teal
-            600: '#008f8f',
-            700: '#006d6d',
-            800: '#004d4d',
-            900: '#002d2d',
-          },
-          green: {
-            50: '#e8f5e9',
-            100: '#c8e6c9',
-            200: '#a5d6a7',
-            300: '#81c784',
-            400: '#66bb6a',
-            500: '#4caf50',
-            600: '#43a047',
-            700: '#388e3c',
-            800: '#2e7d32',
-            900: '#1b5e20',
-          },
+          green: '#008C95',
+          gray: '#343741',
+          white: '#FFFFFF',
+          // Extended palette
+          'green-light': '#e6f4f5',
+          'green-dark': '#006b72',
+          'gray-light': '#5a5f6b',
+          'gray-dark': '#1f2228',
         },
         // Design system colors
         background: "hsl(var(--background))",
@@ -114,7 +98,7 @@ const config: Config = {
         sm: "calc(var(--radius) - 4px)",
       },
       fontFamily: {
-        sans: ['Inter', 'system-ui', 'sans-serif'],
+        sans: ['Verdana', 'Ubuntu', 'system-ui', 'sans-serif'],
       },
       fontSize: {
         '2xs': ['0.625rem', { lineHeight: '0.75rem' }],
