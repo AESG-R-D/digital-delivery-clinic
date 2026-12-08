@@ -70,7 +70,7 @@ function LoginContent() {
       {/* Logo & Header */}
       <div className="mb-8 text-center">
         <div className="flex items-center justify-center mb-6">
-          <AESGLogo color="color" size="xl" />
+          <AESGLogo size="xl" showSubtitle={false} />
         </div>
         <h1 className="text-2xl font-bold tracking-tight text-[#343741]">
           Digital Delivery Clinic

@@ -20,7 +20,7 @@ import {
 } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 import { Tooltip, TooltipContent, TooltipTrigger } from '@/components/ui/tooltip';
-import { AESGLogo, AESGIcon } from '@/components/ui/aesg-logo';
+import { AESGLogoWhite, AESGIcon } from '@/components/ui/aesg-logo';
 import { useState } from 'react';
 
 interface SidebarProps {
@@ -93,9 +93,9 @@ export function Sidebar({ userRole }: SidebarProps) {
       <div className="flex items-center h-16 px-4 border-b border-white/10">
         <Link href="/support" className="flex items-center gap-3">
           {isCollapsed ? (
-            <AESGIcon color="white" size="md" />
+            <AESGIcon size="md" />
           ) : (
-            <AESGLogo color="white" size="md" />
+            <AESGLogoWhite size="md" showSubtitle />
           )}
         </Link>
       </div>
