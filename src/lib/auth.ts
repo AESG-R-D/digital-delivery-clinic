@@ -122,6 +122,7 @@ export const DEMO_USERS = [
 // ═══════════════════════════════════════════════════════════════════
 
 const authConfig: NextAuthConfig = {
+  trustHost: true,
   providers: [
     // Credentials provider for demo/POC
     // In production, replace with Microsoft Entra ID provider
