@@ -11,20 +11,15 @@ import {
   DropdownMenuLabel,
   DropdownMenuSeparator,
   DropdownMenuTrigger,
-  DropdownMenuSub,
-  DropdownMenuSubTrigger,
-  DropdownMenuSubContent,
-  DropdownMenuRadioGroup,
-  DropdownMenuRadioItem,
 } from '@/components/ui/dropdown-menu';
 import { Avatar, AvatarFallback, AvatarImage } from '@/components/ui/avatar';
 import { Badge } from '@/components/ui/badge';
 import { getInitials, cn } from '@/lib/utils';
-import { getRoleBadgeColor, getRoleDisplayName, DEMO_USERS } from '@/lib/auth';
+import { getRoleBadgeColor, getRoleDisplayName } from '@/lib/auth';
 import { UserRole } from '@/types';
-import { User, Settings, LogOut, Users, Moon, Sun } from 'lucide-react';
+import { User, Settings, LogOut, Moon, Sun } from 'lucide-react';
 import { useTheme } from 'next-themes';
-import { useRouter } from 'next/navigation';
+import { useEffect, useState } from 'react';
 
 interface UserMenuProps {
   user: {
@@ -37,22 +32,23 @@ interface UserMenuProps {
 
 export function UserMenu({ user }: UserMenuProps) {
   const { theme, setTheme } = useTheme();
-  const router = useRouter();
+  const [mounted, setMounted] = useState(false);
 
-  const handleDemoUserSwitch = async (email: string) => {
-    // For demo purposes, we simulate a login switch
-    // In a real app, this would be handled by proper authentication
-    await signOut({ redirect: false });
-    // Redirect to login with pre-selected user
-    router.push(`/login?demo=${encodeURIComponent(email)}`);
+  // Prevent hydration mismatch
+  useEffect(() => {
+    setMounted(true);
+  }, []);
+
+  const toggleTheme = () => {
+    setTheme(theme === 'dark' ? 'light' : 'dark');
   };
 
   return (
     <DropdownMenu>
-      <DropdownMenuTrigger className="relative h-10 w-10 rounded-full hover:bg-accent transition-colors outline-none">
+      <DropdownMenuTrigger className="relative h-10 w-10 rounded-full hover:bg-accent transition-colors outline-none focus:ring-2 focus:ring-[#008C95] focus:ring-offset-2">
         <Avatar className="h-10 w-10">
           <AvatarImage src={user.image || undefined} alt={user.name} />
-          <AvatarFallback className="bg-primary text-primary-foreground">
+          <AvatarFallback className="bg-[#008C95] text-white">
             {getInitials(user.name)}
           </AvatarFallback>
         </Avatar>
@@ -86,55 +82,17 @@ export function UserMenu({ user }: UserMenuProps) {
 
         <DropdownMenuSeparator />
 
-        {/* Theme Toggle */}
-        <DropdownMenuSub>
-          <DropdownMenuSubTrigger>
+        {/* Theme Toggle - Simple version */}
+        {mounted && (
+          <DropdownMenuItem onClick={toggleTheme}>
             {theme === 'dark' ? (
-              <Moon className="mr-2 h-4 w-4" />
-            ) : (
               <Sun className="mr-2 h-4 w-4" />
+            ) : (
+              <Moon className="mr-2 h-4 w-4" />
             )}
-            <span>Theme</span>
-          </DropdownMenuSubTrigger>
-          <DropdownMenuSubContent>
-            <DropdownMenuRadioGroup value={theme} onValueChange={setTheme}>
-              <DropdownMenuRadioItem value="light">Light</DropdownMenuRadioItem>
-              <DropdownMenuRadioItem value="dark">Dark</DropdownMenuRadioItem>
-              <DropdownMenuRadioItem value="system">System</DropdownMenuRadioItem>
-            </DropdownMenuRadioGroup>
-          </DropdownMenuSubContent>
-        </DropdownMenuSub>
-
-        <DropdownMenuSeparator />
-
-        {/* Demo User Switcher - POC Only */}
-        <DropdownMenuSub>
-          <DropdownMenuSubTrigger>
-            <Users className="mr-2 h-4 w-4" />
-            <span>Switch Demo User</span>
-          </DropdownMenuSubTrigger>
-          <DropdownMenuSubContent className="w-56">
-            <DropdownMenuLabel className="text-xs text-muted-foreground">
-              POC Demo Users
-            </DropdownMenuLabel>
-            <DropdownMenuSeparator />
-            {DEMO_USERS.map((demoUser) => (
-              <DropdownMenuItem
-                key={demoUser.id}
-                onClick={() => handleDemoUserSwitch(demoUser.email)}
-                className={cn(
-                  'flex flex-col items-start gap-0.5',
-                  user.email === demoUser.email && 'bg-accent'
-                )}
-              >
-                <span className="font-medium">{demoUser.name}</span>
-                <span className="text-xs text-muted-foreground">
-                  {getRoleDisplayName(demoUser.role)}
-                </span>
-              </DropdownMenuItem>
-            ))}
-          </DropdownMenuSubContent>
-        </DropdownMenuSub>
+            <span>{theme === 'dark' ? 'Light Mode' : 'Dark Mode'}</span>
+          </DropdownMenuItem>
+        )}
 
         <DropdownMenuSeparator />
 
