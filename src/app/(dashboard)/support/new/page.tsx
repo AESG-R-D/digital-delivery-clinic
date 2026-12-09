@@ -11,13 +11,7 @@ import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/com
 import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
 import { Textarea } from '@/components/ui/textarea';
-import {
-  Select,
-  SelectContent,
-  SelectItem,
-  SelectTrigger,
-  SelectValue,
-} from '@/components/ui/select';
+import { SimpleSelect, SimpleSelectItem } from '@/components/ui/simple-select';
 import { RadioGroup, RadioGroupItem } from '@/components/ui/radio-group';
 import { ArrowLeft, Send, Loader2 } from 'lucide-react';
 import { toast } from 'sonner';
@@ -149,44 +143,38 @@ export default function NewTicketPage() {
             <div className="grid gap-4 md:grid-cols-2">
               <div className="space-y-2">
                 <Label htmlFor="category">Category *</Label>
-                <Select
+                <SimpleSelect
                   value={formData.category}
                   onValueChange={(val) =>
                     val && setFormData((prev) => ({ ...prev, category: val }))
                   }
+                  placeholder="Select category"
+                  className="border-2"
                 >
-                  <SelectTrigger className="border-2">
-                    <SelectValue placeholder="Select category" />
-                  </SelectTrigger>
-                  <SelectContent>
-                    {categories.map((cat) => (
-                      <SelectItem key={cat.value} value={cat.value}>
-                        {cat.label}
-                      </SelectItem>
-                    ))}
-                  </SelectContent>
-                </Select>
+                  {categories.map((cat) => (
+                    <SimpleSelectItem key={cat.value} value={cat.value}>
+                      {cat.label}
+                    </SimpleSelectItem>
+                  ))}
+                </SimpleSelect>
               </div>
 
               <div className="space-y-2">
                 <Label htmlFor="revitVersion">Revit Version (if applicable)</Label>
-                <Select
+                <SimpleSelect
                   value={formData.revitVersion}
                   onValueChange={(val) =>
                     val && setFormData((prev) => ({ ...prev, revitVersion: val }))
                   }
+                  placeholder="Select version"
+                  className="border-2"
                 >
-                  <SelectTrigger className="border-2">
-                    <SelectValue placeholder="Select version" />
-                  </SelectTrigger>
-                  <SelectContent>
-                    <SelectItem value="2025">Revit 2025</SelectItem>
-                    <SelectItem value="2024">Revit 2024</SelectItem>
-                    <SelectItem value="2023">Revit 2023</SelectItem>
-                    <SelectItem value="2022">Revit 2022</SelectItem>
-                    <SelectItem value="na">Not Applicable</SelectItem>
-                  </SelectContent>
-                </Select>
+                  <SimpleSelectItem value="2025">Revit 2025</SimpleSelectItem>
+                  <SimpleSelectItem value="2024">Revit 2024</SimpleSelectItem>
+                  <SimpleSelectItem value="2023">Revit 2023</SimpleSelectItem>
+                  <SimpleSelectItem value="2022">Revit 2022</SimpleSelectItem>
+                  <SimpleSelectItem value="na">Not Applicable</SimpleSelectItem>
+                </SimpleSelect>
               </div>
             </div>
 

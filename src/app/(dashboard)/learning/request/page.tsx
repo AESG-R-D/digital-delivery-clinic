@@ -11,13 +11,7 @@ import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/com
 import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
 import { Textarea } from '@/components/ui/textarea';
-import {
-  Select,
-  SelectContent,
-  SelectItem,
-  SelectTrigger,
-  SelectValue,
-} from '@/components/ui/select';
+import { SimpleSelect, SimpleSelectItem } from '@/components/ui/simple-select';
 import { Checkbox } from '@/components/ui/checkbox';
 import { ArrowLeft, GraduationCap, Loader2 } from 'lucide-react';
 import { toast } from 'sonner';
@@ -117,44 +111,38 @@ export default function RequestTrainingPage() {
             <div className="grid gap-4 md:grid-cols-2">
               <div className="space-y-2">
                 <Label htmlFor="category">Category *</Label>
-                <Select
+                <SimpleSelect
                   value={formData.category}
                   onValueChange={(val) =>
                     val && setFormData((prev) => ({ ...prev, category: val }))
                   }
+                  placeholder="Select category"
+                  className="border-2"
                 >
-                  <SelectTrigger className="border-2">
-                    <SelectValue placeholder="Select category" />
-                  </SelectTrigger>
-                  <SelectContent>
-                    {categories.map((cat) => (
-                      <SelectItem key={cat.value} value={cat.value}>
-                        {cat.label}
-                      </SelectItem>
-                    ))}
-                  </SelectContent>
-                </Select>
+                  {categories.map((cat) => (
+                    <SimpleSelectItem key={cat.value} value={cat.value}>
+                      {cat.label}
+                    </SimpleSelectItem>
+                  ))}
+                </SimpleSelect>
               </div>
 
               <div className="space-y-2">
                 <Label htmlFor="format">Preferred Format</Label>
-                <Select
+                <SimpleSelect
                   value={formData.preferredFormat}
                   onValueChange={(val) =>
                     val && setFormData((prev) => ({ ...prev, preferredFormat: val }))
                   }
+                  placeholder="Select format"
+                  className="border-2"
                 >
-                  <SelectTrigger className="border-2">
-                    <SelectValue placeholder="Select format" />
-                  </SelectTrigger>
-                  <SelectContent>
-                    {formats.map((f) => (
-                      <SelectItem key={f.value} value={f.value}>
-                        {f.label}
-                      </SelectItem>
-                    ))}
-                  </SelectContent>
-                </Select>
+                  {formats.map((f) => (
+                    <SimpleSelectItem key={f.value} value={f.value}>
+                      {f.label}
+                    </SimpleSelectItem>
+                  ))}
+                </SimpleSelect>
               </div>
             </div>
 
@@ -174,21 +162,18 @@ export default function RequestTrainingPage() {
 
             <div className="space-y-2">
               <Label htmlFor="currentKnowledge">Current Knowledge Level</Label>
-              <Select
+              <SimpleSelect
                 value={formData.currentKnowledge}
                 onValueChange={(val) =>
                   val && setFormData((prev) => ({ ...prev, currentKnowledge: val }))
                 }
+                placeholder="Select your current level"
+                className="border-2"
               >
-                <SelectTrigger className="border-2">
-                  <SelectValue placeholder="Select your current level" />
-                </SelectTrigger>
-                <SelectContent>
-                  <SelectItem value="beginner">Beginner - New to this topic</SelectItem>
-                  <SelectItem value="intermediate">Intermediate - Some experience</SelectItem>
-                  <SelectItem value="advanced">Advanced - Looking for deep dive</SelectItem>
-                </SelectContent>
-              </Select>
+                <SimpleSelectItem value="beginner">Beginner - New to this topic</SimpleSelectItem>
+                <SimpleSelectItem value="intermediate">Intermediate - Some experience</SimpleSelectItem>
+                <SimpleSelectItem value="advanced">Advanced - Looking for deep dive</SimpleSelectItem>
+              </SimpleSelect>
             </div>
 
             <div className="space-y-4 pt-2">

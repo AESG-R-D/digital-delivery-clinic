@@ -11,13 +11,7 @@ import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/com
 import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
 import { Textarea } from '@/components/ui/textarea';
-import {
-  Select,
-  SelectContent,
-  SelectItem,
-  SelectTrigger,
-  SelectValue,
-} from '@/components/ui/select';
+import { SimpleSelect, SimpleSelectItem } from '@/components/ui/simple-select';
 import { Checkbox } from '@/components/ui/checkbox';
 import { ArrowLeft, Wand2, Loader2 } from 'lucide-react';
 import { toast } from 'sonner';
@@ -111,23 +105,20 @@ export default function RequestAutomationPage() {
 
             <div className="space-y-2">
               <Label htmlFor="platform">Platform *</Label>
-              <Select
+              <SimpleSelect
                 value={formData.platform}
                 onValueChange={(val) =>
                   val && setFormData((prev) => ({ ...prev, platform: val }))
                 }
+                placeholder="Select platform"
+                className="border-2"
               >
-                <SelectTrigger className="border-2">
-                  <SelectValue placeholder="Select platform" />
-                </SelectTrigger>
-                <SelectContent>
-                  {platforms.map((p) => (
-                    <SelectItem key={p.value} value={p.value}>
-                      {p.label}
-                    </SelectItem>
-                  ))}
-                </SelectContent>
-              </Select>
+                {platforms.map((p) => (
+                  <SimpleSelectItem key={p.value} value={p.value}>
+                    {p.label}
+                  </SimpleSelectItem>
+                ))}
+              </SimpleSelect>
             </div>
 
             <div className="space-y-2">
@@ -161,46 +152,40 @@ export default function RequestAutomationPage() {
             <div className="grid gap-4 md:grid-cols-2">
               <div className="space-y-2">
                 <Label htmlFor="timeSpent">Time spent on this task</Label>
-                <Select
+                <SimpleSelect
                   value={formData.timeSpent}
                   onValueChange={(val) =>
                     val && setFormData((prev) => ({ ...prev, timeSpent: val }))
                   }
+                  placeholder="Select time"
+                  className="border-2"
                 >
-                  <SelectTrigger className="border-2">
-                    <SelectValue placeholder="Select time" />
-                  </SelectTrigger>
-                  <SelectContent>
-                    <SelectItem value="15min">Less than 15 minutes</SelectItem>
-                    <SelectItem value="30min">15-30 minutes</SelectItem>
-                    <SelectItem value="1hr">30 minutes - 1 hour</SelectItem>
-                    <SelectItem value="2hr">1-2 hours</SelectItem>
-                    <SelectItem value="half-day">Half a day</SelectItem>
-                    <SelectItem value="full-day">Full day or more</SelectItem>
-                  </SelectContent>
-                </Select>
+                  <SimpleSelectItem value="15min">Less than 15 minutes</SimpleSelectItem>
+                  <SimpleSelectItem value="30min">15-30 minutes</SimpleSelectItem>
+                  <SimpleSelectItem value="1hr">30 minutes - 1 hour</SimpleSelectItem>
+                  <SimpleSelectItem value="2hr">1-2 hours</SimpleSelectItem>
+                  <SimpleSelectItem value="half-day">Half a day</SimpleSelectItem>
+                  <SimpleSelectItem value="full-day">Full day or more</SimpleSelectItem>
+                </SimpleSelect>
               </div>
 
               <div className="space-y-2">
                 <Label htmlFor="frequency">How often do you do this?</Label>
-                <Select
+                <SimpleSelect
                   value={formData.frequency}
                   onValueChange={(val) =>
                     val && setFormData((prev) => ({ ...prev, frequency: val }))
                   }
+                  placeholder="Select frequency"
+                  className="border-2"
                 >
-                  <SelectTrigger className="border-2">
-                    <SelectValue placeholder="Select frequency" />
-                  </SelectTrigger>
-                  <SelectContent>
-                    <SelectItem value="daily">Daily</SelectItem>
-                    <SelectItem value="weekly">Weekly</SelectItem>
-                    <SelectItem value="biweekly">Every 2 weeks</SelectItem>
-                    <SelectItem value="monthly">Monthly</SelectItem>
-                    <SelectItem value="project">Once per project</SelectItem>
-                    <SelectItem value="occasional">Occasionally</SelectItem>
-                  </SelectContent>
-                </Select>
+                  <SimpleSelectItem value="daily">Daily</SimpleSelectItem>
+                  <SimpleSelectItem value="weekly">Weekly</SimpleSelectItem>
+                  <SimpleSelectItem value="biweekly">Every 2 weeks</SimpleSelectItem>
+                  <SimpleSelectItem value="monthly">Monthly</SimpleSelectItem>
+                  <SimpleSelectItem value="project">Once per project</SimpleSelectItem>
+                  <SimpleSelectItem value="occasional">Occasionally</SimpleSelectItem>
+                </SimpleSelect>
               </div>
             </div>
 
