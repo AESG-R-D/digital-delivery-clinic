@@ -5,18 +5,14 @@
 
 import { Bell, Search, Plus } from 'lucide-react';
 import { Input } from '@/components/ui/input';
-import {
-  DropdownMenu,
-  DropdownMenuContent,
-  DropdownMenuItem,
-  DropdownMenuLabel,
-  DropdownMenuSeparator,
-  DropdownMenuTrigger,
-} from '@/components/ui/dropdown-menu';
+import { Button } from '@/components/ui/button';
 import { Badge } from '@/components/ui/badge';
-import { UserMenu } from './user-menu';
+import { Avatar, AvatarFallback, AvatarImage } from '@/components/ui/avatar';
 import { UserRole } from '@/types';
 import Link from 'next/link';
+import { signOut } from 'next-auth/react';
+import { getInitials } from '@/lib/utils';
+import { useState } from 'react';
 
 interface HeaderProps {
   user: {
@@ -29,6 +25,8 @@ interface HeaderProps {
 }
 
 export function Header({ user, notificationCount = 0 }: HeaderProps) {
+  const [showUserMenu, setShowUserMenu] = useState(false);
+
   return (
     <header className="sticky top-0 z-40 flex h-16 items-center gap-4 border-b bg-background px-6">
       {/* Search */}
@@ -43,83 +41,87 @@ export function Header({ user, notificationCount = 0 }: HeaderProps) {
 
       {/* Quick Actions */}
       <div className="flex items-center gap-2">
-        <DropdownMenu>
-          <DropdownMenuTrigger className="inline-flex items-center justify-center gap-2 whitespace-nowrap rounded-md text-sm font-medium transition-colors bg-[#008C95] text-white shadow hover:bg-[#006b72] h-9 px-4">
-            <Plus className="h-4 w-4" />
-            <span className="hidden sm:inline">New</span>
-          </DropdownMenuTrigger>
-          <DropdownMenuContent align="end" className="w-48">
-            <DropdownMenuLabel>Quick Actions</DropdownMenuLabel>
-            <DropdownMenuSeparator />
-            <DropdownMenuItem>
-              <Link href="/support/new" className="w-full">New Support Ticket</Link>
-            </DropdownMenuItem>
-            <DropdownMenuItem>
-              <Link href="/studio/request-automation" className="w-full">Request Automation</Link>
-            </DropdownMenuItem>
-            <DropdownMenuItem>
-              <Link href="/learning/request" className="w-full">Request Training</Link>
-            </DropdownMenuItem>
-            <DropdownMenuItem>
-              <Link href="/consultations/book" className="w-full">Book Consultation</Link>
-            </DropdownMenuItem>
-          </DropdownMenuContent>
-        </DropdownMenu>
+        {/* New Ticket Button */}
+        <Button asChild className="bg-[#008C95] hover:bg-[#006b72]">
+          <Link href="/support/new">
+            <Plus className="h-4 w-4 mr-2" />
+            <span className="hidden sm:inline">New Ticket</span>
+          </Link>
+        </Button>
 
         {/* Notifications */}
-        <DropdownMenu>
-          <DropdownMenuTrigger className="inline-flex items-center justify-center rounded-md text-sm font-medium transition-colors hover:bg-accent hover:text-accent-foreground h-9 w-9 relative">
+        <Button variant="ghost" size="icon" className="relative" asChild>
+          <Link href="/support">
             <Bell className="h-5 w-5" />
             {notificationCount > 0 && (
               <span className="absolute -top-1 -right-1 h-5 w-5 rounded-full bg-destructive text-destructive-foreground text-xs flex items-center justify-center">
                 {notificationCount > 9 ? '9+' : notificationCount}
               </span>
             )}
-          </DropdownMenuTrigger>
-          <DropdownMenuContent align="end" className="w-80">
-            <DropdownMenuLabel className="flex items-center justify-between">
-              Notifications
-              {notificationCount > 0 && (
-                <Badge variant="secondary" className="text-xs">
-                  {notificationCount} new
-                </Badge>
-              )}
-            </DropdownMenuLabel>
-            <DropdownMenuSeparator />
-            {notificationCount === 0 ? (
-              <div className="py-8 text-center text-sm text-muted-foreground">
-                No new notifications
-              </div>
-            ) : (
-              <>
-                <div className="max-h-[300px] overflow-y-auto">
-                  {/* Sample notifications - replace with real data */}
-                  <DropdownMenuItem className="flex flex-col items-start gap-1 py-3 cursor-pointer">
-                    <span className="font-medium text-sm">Ticket TKT-0042 Assigned</span>
-                    <span className="text-xs text-muted-foreground">
-                      You have been assigned a new critical ticket
-                    </span>
-                    <span className="text-xs text-muted-foreground">2 minutes ago</span>
-                  </DropdownMenuItem>
-                  <DropdownMenuItem className="flex flex-col items-start gap-1 py-3 cursor-pointer">
-                    <span className="font-medium text-sm">Access Request Approved</span>
-                    <span className="text-xs text-muted-foreground">
-                      Your request for Sheet Manager Pro has been approved
-                    </span>
-                    <span className="text-xs text-muted-foreground">1 hour ago</span>
-                  </DropdownMenuItem>
-                </div>
-                <DropdownMenuSeparator />
-                <DropdownMenuItem className="justify-center text-[#008C95]">
-                  <Link href="/notifications" className="w-full text-center">View all notifications</Link>
-                </DropdownMenuItem>
-              </>
-            )}
-          </DropdownMenuContent>
-        </DropdownMenu>
+          </Link>
+        </Button>
 
-        {/* User Menu */}
-        <UserMenu user={user} />
+        {/* User Menu - Simple dropdown */}
+        <div className="relative">
+          <button
+            onClick={() => setShowUserMenu(!showUserMenu)}
+            className="relative h-10 w-10 rounded-full hover:ring-2 hover:ring-[#008C95] transition-all outline-none"
+          >
+            <Avatar className="h-10 w-10">
+              <AvatarImage src={user.image || undefined} alt={user.name} />
+              <AvatarFallback className="bg-[#008C95] text-white">
+                {getInitials(user.name)}
+              </AvatarFallback>
+            </Avatar>
+          </button>
+
+          {showUserMenu && (
+            <>
+              {/* Backdrop */}
+              <div
+                className="fixed inset-0 z-40"
+                onClick={() => setShowUserMenu(false)}
+              />
+
+              {/* Menu */}
+              <div className="absolute right-0 top-12 z-50 w-64 rounded-lg border bg-background shadow-lg p-2">
+                <div className="px-3 py-2 border-b mb-2">
+                  <p className="font-medium text-sm">{user.name}</p>
+                  <p className="text-xs text-muted-foreground">{user.email}</p>
+                  <Badge variant="outline" className="mt-2 text-xs">
+                    {user.role === 'SUPER_ADMIN' ? 'Super Admin' :
+                     user.role === 'DD_ENGINEER' ? 'DD Engineer' : 'Engineer'}
+                  </Badge>
+                </div>
+
+                <Link
+                  href="/support"
+                  className="flex items-center px-3 py-2 text-sm rounded-md hover:bg-muted"
+                  onClick={() => setShowUserMenu(false)}
+                >
+                  My Profile
+                </Link>
+
+                <Link
+                  href="/support"
+                  className="flex items-center px-3 py-2 text-sm rounded-md hover:bg-muted"
+                  onClick={() => setShowUserMenu(false)}
+                >
+                  Settings
+                </Link>
+
+                <div className="border-t mt-2 pt-2">
+                  <button
+                    onClick={() => signOut({ callbackUrl: '/login' })}
+                    className="flex items-center w-full px-3 py-2 text-sm rounded-md hover:bg-muted text-red-600"
+                  >
+                    Sign Out
+                  </button>
+                </div>
+              </div>
+            </>
+          )}
+        </div>
       </div>
     </header>
   );
