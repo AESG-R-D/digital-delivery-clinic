@@ -10,13 +10,7 @@ import { Button } from '@/components/ui/button';
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
 import { Badge } from '@/components/ui/badge';
 import { Input } from '@/components/ui/input';
-import {
-  Select,
-  SelectContent,
-  SelectItem,
-  SelectTrigger,
-  SelectValue,
-} from '@/components/ui/select';
+import { SimpleSelect, SimpleSelectItem } from '@/components/ui/simple-select';
 import {
   Table,
   TableBody,
@@ -270,32 +264,30 @@ export default function SupportPage() {
             className="pl-10"
           />
         </div>
-        <Select value={statusFilter} onValueChange={(val) => val && setStatusFilter(val)}>
-          <SelectTrigger className="w-[180px]">
-            <SelectValue placeholder="Status" />
-          </SelectTrigger>
-          <SelectContent>
-            <SelectItem value="all">All Statuses</SelectItem>
-            {Object.values(TicketStatus).map((status) => (
-              <SelectItem key={status} value={status}>
-                {getStatusConfig(status).label}
-              </SelectItem>
-            ))}
-          </SelectContent>
-        </Select>
-        <Select value={priorityFilter} onValueChange={(val) => val && setPriorityFilter(val)}>
-          <SelectTrigger className="w-[180px]">
-            <SelectValue placeholder="Priority" />
-          </SelectTrigger>
-          <SelectContent>
-            <SelectItem value="all">All Priorities</SelectItem>
-            {Object.values(TicketPriority).map((priority) => (
-              <SelectItem key={priority} value={priority}>
-                {getPriorityConfig(priority).label}
-              </SelectItem>
-            ))}
-          </SelectContent>
-        </Select>
+        <SimpleSelect
+          value={statusFilter}
+          onValueChange={(val) => val && setStatusFilter(val)}
+          className="w-[180px]"
+        >
+          <SimpleSelectItem value="all">All Statuses</SimpleSelectItem>
+          {Object.values(TicketStatus).map((status) => (
+            <SimpleSelectItem key={status} value={status}>
+              {getStatusConfig(status).label}
+            </SimpleSelectItem>
+          ))}
+        </SimpleSelect>
+        <SimpleSelect
+          value={priorityFilter}
+          onValueChange={(val) => val && setPriorityFilter(val)}
+          className="w-[180px]"
+        >
+          <SimpleSelectItem value="all">All Priorities</SimpleSelectItem>
+          {Object.values(TicketPriority).map((priority) => (
+            <SimpleSelectItem key={priority} value={priority}>
+              {getPriorityConfig(priority).label}
+            </SimpleSelectItem>
+          ))}
+        </SimpleSelect>
       </div>
 
       {/* Tickets Table */}
